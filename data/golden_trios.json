@@ -1,0 +1,20 @@
+[
+  {
+    "question": "Who are our top customers by total spend?",
+    "sql": "SELECT oi.user_id AS customer_id, COUNT(DISTINCT oi.order_id) AS order_count, ROUND(SUM(oi.sale_price), 2) AS total_spend FROM `bigquery-public-data.thelook_ecommerce.order_items` AS oi WHERE oi.status NOT IN ('Cancelled', 'Returned') GROUP BY customer_id ORDER BY total_spend DESC LIMIT 10",
+    "report": "Rank customers by revenue contribution while avoiding names, emails, phone numbers, or addresses.",
+    "tags": ["customer", "spend", "revenue", "top"]
+  },
+  {
+    "question": "How is revenue trending month by month?",
+    "sql": "SELECT DATE_TRUNC(DATE(oi.created_at), MONTH) AS month, COUNT(DISTINCT oi.order_id) AS orders, ROUND(SUM(oi.sale_price), 2) AS revenue FROM `bigquery-public-data.thelook_ecommerce.order_items` AS oi WHERE oi.status NOT IN ('Cancelled', 'Returned') GROUP BY month ORDER BY month DESC LIMIT 24",
+    "report": "Use monthly buckets, exclude cancelled and returned items, and compare revenue with order volume.",
+    "tags": ["monthly", "trend", "revenue", "time"]
+  },
+  {
+    "question": "Which products are performing best?",
+    "sql": "SELECT p.id AS product_id, p.name AS product_name, p.category, p.brand, COUNT(*) AS units_sold, ROUND(SUM(oi.sale_price), 2) AS revenue, ROUND(SUM(oi.sale_price - p.cost), 2) AS gross_margin_estimate FROM `bigquery-public-data.thelook_ecommerce.order_items` AS oi JOIN `bigquery-public-data.thelook_ecommerce.products` AS p ON oi.product_id = p.id WHERE oi.status NOT IN ('Cancelled', 'Returned') GROUP BY product_id, product_name, category, brand ORDER BY revenue DESC LIMIT 10",
+    "report": "Evaluate performance by units, revenue, and estimated gross margin rather than sales volume alone.",
+    "tags": ["product", "category", "brand", "margin"]
+  }
+]
